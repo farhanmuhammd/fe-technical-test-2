@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, use } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { getPostById, deletePost } from "../../api/posts";
 
@@ -12,6 +12,20 @@ function PostDetail() {
   // TODO: Fetch single post berdasarkan `id` dari useParams()
   // Gunakan fungsi getPostById dari api/posts.js
   // Handle loading dan error state
+  useEffect(() => {
+    const fetchPost = async () => {
+      try {
+        const data = await getPostById(id);
+        setPost(data);
+      } catch (err) {
+        setError(err.message || "Gagal memuat post");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPost();
+  }, [id]);
 
   const handleDelete = async () => {
     if (!window.confirm("Yakin ingin menghapus post ini?")) return;
@@ -19,6 +33,12 @@ function PostDetail() {
     // TODO: Implementasi delete post berdasarkan id
     // Setelah berhasil, redirect ke /posts menggunakan navigate
     // Handle error jika gagal
+    try {
+      await deletePost(id);
+      navigate("/posts");
+    } catch (err) {
+      alert(err.message || "Gagal menghapus post");
+    }
   };
 
   if (loading) return <div style={styles.center}>Loading...</div>;

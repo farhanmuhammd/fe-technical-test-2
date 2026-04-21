@@ -10,6 +10,20 @@ function PostList() {
   // TODO: Fetch posts saat komponen pertama kali di-render menggunakan useEffect
   // Gunakan fungsi getPosts dari api/posts.js
   // Handle loading state dan error state dengan benar
+  useEffect(() => {
+    const fetchPosts = async () => {
+      try {
+        const data = await getPosts();
+        setPosts(data);
+        setLoading(false);
+      } catch (err) {
+        setError(err.message || "Failed to fetch posts");
+        setLoading(false);
+      }
+    };
+
+    fetchPosts();
+  }, []);
 
   const handleDelete = async (id) => {
     if (!window.confirm("Yakin ingin menghapus post ini?")) return;
@@ -18,6 +32,12 @@ function PostList() {
     // Gunakan fungsi deletePost dari api/posts.js
     // Setelah berhasil, hapus post dari state posts (filter)
     // Handle error jika gagal
+    try {
+      await deletePost(id);
+      setPosts((prevPosts) => prevPosts.filter((post) => post.id !== id));
+    } catch (err) {
+      alert(err.message || "Failed to delete post");
+    }
   };
 
   if (loading) return <div style={styles.center}>Loading posts...</div>;

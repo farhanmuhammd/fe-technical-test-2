@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, use } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { getPostById, updatePost } from "../../api/posts";
 
@@ -13,6 +13,21 @@ function PostEdit() {
   // TODO: Fetch data post berdasarkan `id` saat komponen pertama kali di-render
   // Isi formData dengan data yang sudah ada (title dan body dari API)
   // Handle loading dan error state
+  useEffect(() => {
+    const fetchPost = async () => {
+      try {
+        setLoading(true);
+        const post = await getPostById(id);
+        setFormData({ title: post.title, body: post.body });
+      } catch (err) {
+        setError(err.message || "Gagal memuat data post");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPost();
+  }, [id]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -28,6 +43,21 @@ function PostEdit() {
     // Set submitting = true sebelum request, false setelah selesai
     // Setelah berhasil, redirect ke /posts/:id (halaman detail post)
     // Handle error jika request gagal
+    if (!formData.title.trim() || !formData.body.trim()) {
+      setError("Judul dan konten tidak boleh kosong.");
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+
+    try {
+      await updatePost(id, formData);
+      navigate(`/posts/${id}`);
+    } catch (err) {
+      setError(err.message || "Gagal menyimpan perubahan");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (loading) return <div style={styles.center}>Loading...</div>;

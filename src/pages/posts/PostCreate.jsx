@@ -26,6 +26,23 @@ function PostCreate() {
     // Set loading = true sebelum request, false setelah selesai
     // Setelah berhasil, redirect ke /posts menggunakan navigate
     // Handle error jika request gagal
+    if (!formData.title.trim() || !formData.body.trim()) {
+      setError("Judul dan konten tidak boleh kosong.");
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const newPost = await createPost(formData);
+      console.log("Post created:", newPost);
+      navigate("/posts");
+    } catch (err) {
+      setError(err.message || "Gagal menyimpan post");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
