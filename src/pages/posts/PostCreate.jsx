@@ -20,12 +20,19 @@ function PostCreate() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // TODO: Implementasi submit form
-    // Validasi: title dan body tidak boleh kosong (tampilkan pesan error jika kosong)
-    // Gunakan fungsi createPost dari api/posts.js
-    // Set loading = true sebelum request, false setelah selesai
-    // Setelah berhasil, redirect ke /posts menggunakan navigate
-    // Handle error jika request gagal
+    if (!formData.title.trim() || !formData.body.trim()) {
+      setError("Judul dan konten tidak boleh kosong.");
+      return;
+    }
+    try {
+      setLoading(true);
+      await createPost(formData);
+      navigate("/posts");
+    } catch (error) {
+      setError("Gagal membuat post.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

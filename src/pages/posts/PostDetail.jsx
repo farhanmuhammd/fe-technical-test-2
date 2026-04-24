@@ -9,16 +9,33 @@ function PostDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // TODO: Fetch single post berdasarkan `id` dari useParams()
-  // Gunakan fungsi getPostById dari api/posts.js
-  // Handle loading dan error state
+  useEffect(() => {
+    const fetchPost = async () => {
+      try {
+        setLoading(true);
+        const postData = await getPostById(id);
+        setPost(postData);
+      } catch (err) {
+        setError("Gagal memuat post.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPost();
+  }, [id]
+    )
+      
 
   const handleDelete = async () => {
     if (!window.confirm("Yakin ingin menghapus post ini?")) return;
 
-    // TODO: Implementasi delete post berdasarkan id
-    // Setelah berhasil, redirect ke /posts menggunakan navigate
-    // Handle error jika gagal
+    try {
+      await deletePost(id);
+      navigate("/post") 
+    } catch (error) {
+      setError("Gagal menghapus post.");
+    }
   };
 
   if (loading) return <div style={styles.center}>Loading...</div>;

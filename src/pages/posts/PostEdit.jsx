@@ -10,9 +10,21 @@ function PostEdit() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
-  // TODO: Fetch data post berdasarkan `id` saat komponen pertama kali di-render
-  // Isi formData dengan data yang sudah ada (title dan body dari API)
-  // Handle loading dan error state
+useEffect(() => {
+    const fetchPost = async () => {
+      try {
+        setLoading(true);
+        const postData = await getPostById(id);
+        setPost(postData);
+      } catch (err) {
+        setError("Gagal memuat post.");
+      } finally {
+        setLoading(false);
+      }
+    };  
+
+    fetchPost();
+  }, [id]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -21,13 +33,21 @@ function PostEdit() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!formData.title || !formData.body) {
+      setError("Judul dan konten tidak boleh kosong.");
+      return;
+    }
 
-    // TODO: Implementasi update post
-    // Validasi: title dan body tidak boleh kosong
-    // Gunakan fungsi updatePost dari api/posts.js dengan parameter (id, formData)
-    // Set submitting = true sebelum request, false setelah selesai
-    // Setelah berhasil, redirect ke /posts/:id (halaman detail post)
-    // Handle error jika request gagal
+    try {
+      setSubmitting(true);
+      await updatePost(id, formData);
+      navigate(`/posts/${id}`);
+    } catch (err) {
+      setError("Gagal mengupdate post.");
+    } finally {
+      setSubmitting(false);
+    }
+
   };
 
   if (loading) return <div style={styles.center}>Loading...</div>;

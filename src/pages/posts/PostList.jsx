@@ -7,17 +7,31 @@ function PostList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // TODO: Fetch posts saat komponen pertama kali di-render menggunakan useEffect
-  // Gunakan fungsi getPosts dari api/posts.js
-  // Handle loading state dan error state dengan benar
+  useEffect(() => {
+    const fetchPosts = async () => {
+      try {
+        setLoading(true);
+        const postsData = await getPosts();
+        setPosts(postsData);
+      } catch (err) {
+        setError("Gagal memuat daftar post.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPosts();
+  }, []);
 
   const handleDelete = async (id) => {
     if (!window.confirm("Yakin ingin menghapus post ini?")) return;
 
-    // TODO: Implementasi delete post
-    // Gunakan fungsi deletePost dari api/posts.js
-    // Setelah berhasil, hapus post dari state posts (filter)
-    // Handle error jika gagal
+    try {
+      await deletePost(id);
+      setPosts((prev) => prev.filter((post) => post.id !== id));
+    } catch (err) {
+      setError("Gagal menghapus post.");
+    }
   };
 
   if (loading) return <div style={styles.center}>Loading posts...</div>;

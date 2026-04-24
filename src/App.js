@@ -18,7 +18,7 @@ function App() {
             <Route path="/posts/create" element={<PostCreate />} />
             <Route path="/posts/:id" element={<PostDetail />} />
             <Route path="/posts/:id/edit" element={<PostEdit />} />
-            {/* Redirect semua route yang tidak dikenali ke home */}
+            
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
